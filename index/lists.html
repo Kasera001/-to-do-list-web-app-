@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}My lists{% endblock %}
+{% block content %}
+<h1>My lists</h1>
+<form method="post" action="{{ url_for('create_list') }}" class="row">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input name="name" placeholder="New list name" maxlength="100" required
+         aria-label="New list name">
+  <button>Add list</button>
+</form>
+
+{% if lists %}
+<ul class="cards">
+  {% for l in lists %}
+  <li>
+    <a href="{{ url_for('view_list', list_id=l.id) }}">{{ l.name }}</a>
+    <span class="badge">{{ l.open_count }} open</span>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<p class="muted">No lists yet. Create your first one above.</p>
+{% endif %}
+{% endblock %}
