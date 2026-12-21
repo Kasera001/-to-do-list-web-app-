@@ -10,7 +10,7 @@ from werkzeug.security import generate_password_hash, check_password_hash
 
 load_dotenv()
 
-app = Flask(__name__, template_folder="index")
+app = Flask(__name__)
 is_prod = os.environ.get("FLASK_ENV") == "production"
 db_url = os.environ.get("DATABASE_URL", "sqlite:///todo.db")
 if db_url.startswith("postgres://"):

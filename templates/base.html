@@ -7,19 +7,26 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
-  <header class="bar">
-    <a class="brand" href="{{ url_for('index') }}">✔ To-Do</a>
-    {% if current_user.is_authenticated %}
-    <form method="post" action="{{ url_for('logout') }}" class="inline">
-      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-      <span class="muted">{{ current_user.email }}</span>
-      <button class="link">Log out</button>
-    </form>
-    {% endif %}
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="{{ url_for('index') }}" aria-label="To-Do home">
+        <span class="brand-mark" aria-hidden="true">✓</span>
+        <span>To-Do</span>
+      </a>
+      {% if current_user.is_authenticated %}
+      <div class="account">
+        <span class="account-email">{{ current_user.email }}</span>
+        <form method="post" action="{{ url_for('logout') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="button button-ghost button-small" type="submit">Log out</button>
+        </form>
+      </div>
+      {% endif %}
+    </div>
   </header>
-  <main>
+  <main class="page-shell">
     {% for category, message in get_flashed_messages(with_categories=true) %}
-      <p class="flash {{ category }}">{{ message }}</p>
+      <div class="flash {{ category }}" role="alert">{{ message }}</div>
     {% endfor %}
     {% block content %}{% endblock %}
   </main>

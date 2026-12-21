@@ -1,52 +1,63 @@
 {% extends "base.html" %}
 {% block title %}{{ lst.name }}{% endblock %}
 {% block content %}
-<p><a href="{{ url_for('lists') }}">← All lists</a></p>
+<a class="back-link" href="{{ url_for('lists') }}">← All lists</a>
 
-<form method="post" action="{{ url_for('rename_list', list_id=lst.id) }}" class="row">
-  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-  <input name="name" value="{{ lst.name }}" maxlength="100" required
-         aria-label="List name">
-  <button>Rename</button>
-</form>
+<section class="detail-header">
+  <form method="post" action="{{ url_for('rename_list', list_id=lst.id) }}" class="rename-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label class="sr-only" for="rename-list">List name</label>
+    <input id="rename-list" name="name" value="{{ lst.name }}" maxlength="100" required>
+    <button class="button button-ghost button-small" type="submit">Rename</button>
+  </form>
+  <form method="post" action="{{ url_for('delete_list', list_id=lst.id) }}"
+        onsubmit="return confirm('Delete this list and all its items?');">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button class="button button-danger button-small" type="submit">Delete list</button>
+  </form>
+</section>
 
-<form method="post" action="{{ url_for('delete_list', list_id=lst.id) }}"
-      onsubmit="return confirm('Delete this list and all its items?');">
-  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-  <button class="danger">Delete list</button>
-</form>
+<section class="panel">
+  <form method="post" action="{{ url_for('add_item', list_id=lst.id) }}" class="create-row">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label class="sr-only" for="new-item">New item</label>
+    <input id="new-item" name="text" placeholder="Add a task..." maxlength="200" required>
+    <button class="button" type="submit">Add task</button>
+  </form>
+</section>
 
-<p class="muted">{{ lst.open_count }} open</p>
+<section class="tasks-section">
+  <div class="tasks-heading">
+    <h2>Tasks</h2>
+    <span class="badge">{{ lst.open_count }} open</span>
+  </div>
 
-<form method="post" action="{{ url_for('add_item', list_id=lst.id) }}" class="row">
-  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-  <input name="text" placeholder="Add an item" maxlength="200" required
-         aria-label="New item">
-  <button>Add</button>
-</form>
-
-<ul class="items">
-  {% for item in items %}
-  <li class="{{ 'done' if item.is_done }}">
-    <form method="post" action="{{ url_for('toggle_item', item_id=item.id) }}">
-      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-      <button class="check" aria-label="Toggle done">
-        {{ '☑' if item.is_done else '☐' }}
-      </button>
-    </form>
-    <form method="post" action="{{ url_for('edit_item', item_id=item.id) }}" class="grow">
-      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-      <input name="text" value="{{ item.text }}" maxlength="200" required
-             aria-label="Item text">
-      <button>Save</button>
-    </form>
-    <form method="post" action="{{ url_for('delete_item', item_id=item.id) }}">
-      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-      <button class="danger" aria-label="Delete item">✕</button>
-    </form>
-  </li>
-  {% else %}
-  <li class="muted">No items yet.</li>
-  {% endfor %}
-</ul>
+  <ul class="task-list">
+    {% for item in items %}
+    <li class="task {{ 'done' if item.is_done }}">
+      <form method="post" action="{{ url_for('toggle_item', item_id=item.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="check-button" type="submit" aria-label="Toggle {{ item.text }} done">
+          {{ '✓' if item.is_done else '' }}
+        </button>
+      </form>
+      <form method="post" action="{{ url_for('edit_item', item_id=item.id) }}" class="task-edit">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label class="sr-only" for="item-{{ item.id }}">Item text</label>
+        <input id="item-{{ item.id }}" name="text" value="{{ item.text }}" maxlength="200" required>
+        <button class="button button-ghost button-small" type="submit">Save</button>
+      </form>
+      <form method="post" action="{{ url_for('delete_item', item_id=item.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="delete-button" type="submit" aria-label="Delete {{ item.text }}">×</button>
+      </form>
+    </li>
+    {% else %}
+    <li class="empty-state compact">
+      <h3>No tasks yet</h3>
+      <p>Add your first task above.</p>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
 {% endblock %}

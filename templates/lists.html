@@ -1,24 +1,42 @@
 {% extends "base.html" %}
 {% block title %}My lists{% endblock %}
 {% block content %}
-<h1>My lists</h1>
-<form method="post" action="{{ url_for('create_list') }}" class="row">
-  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-  <input name="name" placeholder="New list name" maxlength="100" required
-         aria-label="New list name">
-  <button>Add list</button>
-</form>
+<section class="page-header">
+  <div>
+    <p class="eyebrow">Workspace</p>
+    <h1>My lists</h1>
+  </div>
+</section>
 
-{% if lists %}
-<ul class="cards">
-  {% for l in lists %}
-  <li>
-    <a href="{{ url_for('view_list', list_id=l.id) }}">{{ l.name }}</a>
-    <span class="badge">{{ l.open_count }} open</span>
-  </li>
-  {% endfor %}
-</ul>
-{% else %}
-<p class="muted">No lists yet. Create your first one above.</p>
-{% endif %}
+<section class="panel">
+  <form method="post" action="{{ url_for('create_list') }}" class="create-row">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label class="sr-only" for="new-list-name">New list name</label>
+    <input id="new-list-name" name="name" placeholder="Create a new list..." maxlength="100" required>
+    <button class="button" type="submit">Add list</button>
+  </form>
+</section>
+
+<section class="lists-section" aria-label="Your lists">
+  {% if lists %}
+  <div class="list-grid">
+    {% for l in lists %}
+    <a class="list-card" href="{{ url_for('view_list', list_id=l.id) }}">
+      <div class="list-card-icon" aria-hidden="true">✓</div>
+      <div class="list-card-copy">
+        <h2>{{ l.name }}</h2>
+        <p>{{ l.open_count }} open {{ 'item' if l.open_count == 1 else 'items' }}</p>
+      </div>
+      <span class="list-card-arrow" aria-hidden="true">›</span>
+    </a>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <div class="empty-icon" aria-hidden="true">✓</div>
+    <h2>No lists yet</h2>
+    <p>Create your first list above to get started.</p>
+  </div>
+  {% endif %}
+</section>
 {% endblock %}
