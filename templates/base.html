@@ -4,6 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}To-Do{% endblock %}</title>
+  <script>
+    try {
+      var savedTheme = localStorage.getItem("todo-theme");
+      if (savedTheme === "dark" || (!savedTheme && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+    } catch (e) {}
+  </script>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
@@ -13,22 +21,32 @@
         <span class="brand-mark" aria-hidden="true">✓</span>
         <span>To-Do</span>
       </a>
-      {% if current_user.is_authenticated %}
-      <div class="account">
-        <span class="account-email">{{ current_user.email }}</span>
-        <form method="post" action="{{ url_for('logout') }}">
-          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-          <button class="button button-ghost button-small" type="submit">Log out</button>
-        </form>
+      <div class="topbar-actions">
+        <button class="icon-button" type="button" data-theme-toggle aria-label="Toggle dark mode" title="Toggle theme">
+          <span class="theme-icon-moon" aria-hidden="true">🌙</span>
+          <span class="theme-icon-sun" aria-hidden="true">☀️</span>
+        </button>
+        {% if current_user.is_authenticated %}
+        <div class="account">
+          <span class="account-email">{{ current_user.email }}</span>
+          <form method="post" action="{{ url_for('logout') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="button button-ghost button-small" type="submit">Log out</button>
+          </form>
+        </div>
+        {% endif %}
       </div>
-      {% endif %}
     </div>
   </header>
   <main class="page-shell">
     {% for category, message in get_flashed_messages(with_categories=true) %}
-      <div class="flash {{ category }}" role="alert">{{ message }}</div>
+      <div class="flash {{ category }}" role="alert" data-flash>
+        <span>{{ message }}</span>
+        <button class="flash-close" type="button" data-flash-close aria-label="Dismiss message">×</button>
+      </div>
     {% endfor %}
     {% block content %}{% endblock %}
   </main>
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
 </body>
 </html>

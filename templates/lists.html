@@ -1,11 +1,25 @@
 {% extends "base.html" %}
 {% block title %}My lists{% endblock %}
 {% block content %}
+{% set ns = namespace(open=0, total=0) %}
+{% for l in lists %}
+  {% set ns.total = ns.total + (l.items | length) %}
+  {% set ns.open = ns.open + l.open_count %}
+{% endfor %}
+{% set done_total = ns.total - ns.open %}
+
 <section class="page-header">
   <div>
     <p class="eyebrow">Workspace</p>
     <h1>My lists</h1>
   </div>
+  {% if lists %}
+  <div class="stats-strip" aria-label="Summary">
+    <span class="stat-pill"><span class="stat-dot" aria-hidden="true"></span><strong>{{ lists | length }}</strong> {{ 'list' if lists | length == 1 else 'lists' }}</span>
+    <span class="stat-pill"><span class="stat-dot open" aria-hidden="true"></span><strong>{{ ns.open }}</strong> open</span>
+    <span class="stat-pill"><span class="stat-dot done" aria-hidden="true"></span><strong>{{ done_total }}</strong> done</span>
+  </div>
+  {% endif %}
 </section>
 
 <section class="panel">
@@ -13,23 +27,52 @@
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <label class="sr-only" for="new-list-name">New list name</label>
     <input id="new-list-name" name="name" placeholder="Create a new list..." maxlength="100" required>
-    <button class="button" type="submit">Add list</button>
+    <button class="button" type="submit">+ Add list</button>
   </form>
 </section>
 
 <section class="lists-section" aria-label="Your lists">
   {% if lists %}
+  <div class="section-toolbar">
+    <div class="section-title">
+      <h2>All lists</h2>
+      <span class="badge">{{ lists | length }}</span>
+    </div>
+    {% if lists | length > 1 %}
+    <div class="search-box">
+      <span class="search-icon" aria-hidden="true">⌕</span>
+      <label class="sr-only" for="list-search">Filter lists</label>
+      <input id="list-search" type="search" placeholder="Filter lists..." data-list-search>
+    </div>
+    {% endif %}
+  </div>
   <div class="list-grid">
     {% for l in lists %}
-    <a class="list-card" href="{{ url_for('view_list', list_id=l.id) }}">
-      <div class="list-card-icon" aria-hidden="true">✓</div>
-      <div class="list-card-copy">
-        <h2>{{ l.name }}</h2>
-        <p>{{ l.open_count }} open {{ 'item' if l.open_count == 1 else 'items' }}</p>
+    {% set total = l.items | length %}
+    {% set done = total - l.open_count %}
+    {% set pct = ((done / total) * 100) | round | int if total else 0 %}
+    <a class="list-card" href="{{ url_for('view_list', list_id=l.id) }}" data-list-card data-list-name="{{ l.name }}" style="--i: {{ loop.index0 }}">
+      <div class="list-card-top">
+        <div class="list-card-icon" aria-hidden="true">{{ l.name[:1] | upper }}</div>
+        <div class="list-card-copy">
+          <h2>{{ l.name }}</h2>
+          <p>{{ l.open_count }} open {{ 'item' if l.open_count == 1 else 'items' }}{% if total %} · {{ done }} done{% endif %}</p>
+        </div>
+        <span class="list-card-arrow" aria-hidden="true">›</span>
       </div>
-      <span class="list-card-arrow" aria-hidden="true">›</span>
+      <div class="list-progress" aria-label="{{ pct }}% complete">
+        <div class="progress-track">
+          <div class="progress-fill" style="width: {{ pct }}%"></div>
+        </div>
+        <span class="progress-label">{{ pct }}%</span>
+      </div>
     </a>
     {% endfor %}
+  </div>
+  <div class="empty-state is-hidden" data-list-no-matches>
+    <div class="empty-icon" aria-hidden="true">⌕</div>
+    <h2>No matching lists</h2>
+    <p>Try a different search term.</p>
   </div>
   {% else %}
   <div class="empty-state">
