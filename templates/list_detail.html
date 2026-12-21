@@ -28,7 +28,7 @@
     <span class="progress-card-sub">{{ done }} of {{ total }} completed</span>
   </div>
   <div class="progress-track">
-    <div class="progress-fill" style="width: {{ pct }}%"></div>
+    <div class="progress-fill" style="--progress-width: {{ pct }}%; width: var(--progress-width);"></div>
   </div>
 </section>
 {% endif %}
