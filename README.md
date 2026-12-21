@@ -37,8 +37,8 @@ A lightweight, account-based to-do list web application built with Flask. Users 
 git clone https://github.com/Kasera001/-to-do-list-web-app-.git todo-app
 cd -to-do-list-web-app-
 python -m venv .venv
-source .venv/bin/activate (MacOS and linux)
-.venv\Script\activate (windows)
+source .venv/bin/activate  # macOS/Linux
+.venv\Scripts\Activate.ps1  # Windows PowerShell
 pip install -r requirements.txt
 python app.py
 ```
@@ -93,7 +93,7 @@ The app also accepts a PostgreSQL URL from `DATABASE_URL`. URLs beginning with `
 ├── app.py               # Flask application, models, routes, and authentication
 ├── seed.py              # Optional demo data and demo account
 ├── requirements.txt     # Python dependencies
-├── index/               # Jinja HTML templates
+├── templates/           # Jinja HTML templates
 │   ├── base.html
 │   ├── login.html
 │   ├── signup.html
