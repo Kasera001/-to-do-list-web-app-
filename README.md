@@ -34,10 +34,11 @@ A lightweight, account-based to-do list web application built with Flask. Users 
 ### Local Setup
 
 ```bash
-git clone https://github.com/Kasera001/-to-do-list-web-app-.git
+git clone https://github.com/Kasera001/-to-do-list-web-app-.git todo-app
 cd -to-do-list-web-app-
 python -m venv .venv
-source .venv/bin/activate
+source .venv/bin/activate (MacOS and linux)
+.venv\Script\activate (windows)
 pip install -r requirements.txt
 python app.py
 ```
