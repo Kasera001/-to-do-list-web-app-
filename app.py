@@ -38,7 +38,7 @@ login_manager.login_message = "please log in to continue"
 class User(UserMixin,db.Model):
     id = db.Column(db.Integer, primary_key=True)
     email = db.Column(db.String(255), unique=True, nullable=False)
-    password_hash = db.Column(db.String(100),nullable=False)
+    password_hash = db.Column(db.String(255),nullable=False)
     lists = db.relationship("TodoList", backref="owner", cascade="all, delete-orphan")
 
 
