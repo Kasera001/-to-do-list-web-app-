@@ -14,7 +14,9 @@ app = Flask(__name__)
 is_prod = os.environ.get("FLASK_ENV") == "production"
 db_url = os.environ.get("DATABASE_URL", "sqlite:///todo.db")
 if db_url.startswith("postgres://"):
-    db_url =  db_url.replace("postgres://", "postgresql://", 1)
+    db_url = db_url.replace("postgres://", "postgresql+psycopg2://", 1)
+elif db_url.startswith("postgresql://"):
+    db_url = db_url.replace("postgresql://", "postgresql+psycopg2://", 1)
 
 
 app.config.update(SECRET_KEY=os.environ.get("SECRET_KEY", "dev-secret-key"),
